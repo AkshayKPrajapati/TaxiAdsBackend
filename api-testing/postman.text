@@ -1,0 +1,11 @@
+curl --location 'http://localhost:8080/api/drivers/register' \
+--header 'Content-Type: application/json' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "name": "Ravi Kumar",
+    "email": "ravi@example.com",
+    "phone": "9876543210",
+    "password": "secret123",
+    "vehicleNumber": "BR01AB1234"
+}'
+
