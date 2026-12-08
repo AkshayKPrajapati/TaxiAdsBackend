@@ -1,6 +1,6 @@
 package com.akshay.taxiads.backend.security;
 
-
+import com.akshay.taxiads.backend.model.Admin;
 import com.akshay.taxiads.backend.model.Driver;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -28,8 +28,22 @@ public class JwtService {
         Date now = new Date();
         return Jwts.builder()
                 .subject(String.valueOf(driver.getId()))
+                .claim("type", "DRIVER")
                 .claim("driverCode", driver.getDriverCode())
                 .claim("role", driver.getRole().name())
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expirationMs))
+                .signWith(key)
+                .compact();
+    }
+
+    public String generateToken(Admin admin) {
+        Date now = new Date();
+        return Jwts.builder()
+                .subject(String.valueOf(admin.getId()))
+                .claim("type", "ADMIN")
+                .claim("adminCode", admin.getAdminCode())
+                .claim("role", admin.getRole().name())
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expirationMs))
                 .signWith(key)

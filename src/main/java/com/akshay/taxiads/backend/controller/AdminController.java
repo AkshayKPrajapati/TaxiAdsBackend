@@ -1,8 +1,10 @@
 package com.akshay.taxiads.backend.controller;
 
 import com.akshay.taxiads.backend.dto.AdminCreateRequest;
-
+import com.akshay.taxiads.backend.dto.AdminLoginRequest;
+import com.akshay.taxiads.backend.dto.AdminLoginResponse;
 import com.akshay.taxiads.backend.dto.AdminResponse;
+import com.akshay.taxiads.backend.dto.LoginRequest;
 import com.akshay.taxiads.backend.dto.LoginResponse;
 import com.akshay.taxiads.backend.dto.StatusRequest;
 import com.akshay.taxiads.backend.service.AdminService;
@@ -50,10 +52,12 @@ public class AdminController {
         return adminService.updateStatus(id, request.getStatus());
     }
 
-	/*
-	 * @PostMapping("/login") public LoginResponse login(@Valid @RequestBody
-	 * AdminLoginRequest request) { return adminService.login(request); }
-	 */
+	
+    @PostMapping("/login")
+    public AdminLoginResponse login(@Valid @RequestBody AdminLoginRequest request) {
+        return adminService.login(request);
+    }
+	 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         adminService.delete(id);

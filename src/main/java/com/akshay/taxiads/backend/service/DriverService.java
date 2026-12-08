@@ -1,7 +1,8 @@
 package com.akshay.taxiads.backend.service;
-import com.akshay.taxiads.backend.dto.DriverLoginRequest;
+
 import com.akshay.taxiads.backend.dto.DriverRegisterRequest;
 import com.akshay.taxiads.backend.dto.DriverResponse;
+import com.akshay.taxiads.backend.dto.LoginRequest;
 import com.akshay.taxiads.backend.dto.LoginResponse;
 import com.akshay.taxiads.backend.model.Driver;
 import com.akshay.taxiads.backend.model.Status;
@@ -55,7 +56,7 @@ public class DriverService {
         return DriverResponse.from(saved);                         // code saved on commit
     }
     @Transactional(readOnly = true)
-    public LoginResponse login(DriverLoginRequest req) {
+    public LoginResponse login(LoginRequest req) {
         String id = req.getIdentifier().trim();
 
         Driver driver = (id.contains("@")

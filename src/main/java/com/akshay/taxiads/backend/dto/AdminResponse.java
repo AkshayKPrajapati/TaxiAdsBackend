@@ -3,9 +3,6 @@ package com.akshay.taxiads.backend.dto;
 import java.time.LocalDateTime;
 
 import com.akshay.taxiads.backend.model.Admin;
-import com.akshay.taxiads.backend.model.Driver;
-import com.akshay.taxiads.backend.model.Role;
-import com.akshay.taxiads.backend.model.Status;
 
 public class AdminResponse {
 	private String adminCode;

@@ -2,7 +2,7 @@ package com.akshay.taxiads.backend.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
-public class DriverLoginRequest {
+public class LoginRequest {
 	@NotBlank(message = "Email or phone is required")
     private String identifier;
 

@@ -1,7 +1,8 @@
 package com.akshay.taxiads.backend.controller;
-import com.akshay.taxiads.backend.dto.DriverLoginRequest;
+
 import com.akshay.taxiads.backend.dto.DriverRegisterRequest;
 import com.akshay.taxiads.backend.dto.DriverResponse;
+import com.akshay.taxiads.backend.dto.LoginRequest;
 import com.akshay.taxiads.backend.dto.LoginResponse;
 import com.akshay.taxiads.backend.dto.StatusRequest;
 import com.akshay.taxiads.backend.service.DriverService;
@@ -49,7 +50,7 @@ public class DriverController {
         return driverService.updateStatus(id, request.getStatus());
     }
     @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody DriverLoginRequest request) {
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         return driverService.login(request);
     }
     @DeleteMapping("/{id}")
