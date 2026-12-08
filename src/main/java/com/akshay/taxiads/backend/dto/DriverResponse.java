@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 public class DriverResponse {
 
-    private Long id;
+    //private Long id;
     private String driverCode;
     private String name;
     private String email;
@@ -18,7 +18,7 @@ public class DriverResponse {
 
     public static DriverResponse from(Driver d) {
         DriverResponse r = new DriverResponse();
-        r.id = d.getId();
+       // r.id = d.getId();
         r.driverCode = d.getDriverCode();
         r.name = d.getName();
         r.email = d.getEmail();
@@ -30,7 +30,7 @@ public class DriverResponse {
         return r;
     }
 
-    public Long getId() { return id; }
+   // public Long getId() { return id; }
     public String getDriverCode() { return driverCode; }
     public String getName() { return name; }
     public String getEmail() { return email; }
