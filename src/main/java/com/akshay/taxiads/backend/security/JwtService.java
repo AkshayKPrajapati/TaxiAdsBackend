@@ -1,6 +1,7 @@
 package com.akshay.taxiads.backend.security;
 
 import com.akshay.taxiads.backend.model.Admin;
+import com.akshay.taxiads.backend.model.Advertiser;
 import com.akshay.taxiads.backend.model.Driver;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -49,7 +50,19 @@ public class JwtService {
                 .signWith(key)
                 .compact();
     }
-
+    
+    public String generateToken(Advertiser advertiser) {
+    	Date now = new Date();
+        return Jwts.builder()
+                .subject(String.valueOf(advertiser.getId()))
+                .claim("type", "ADVERTISER")
+                .claim("advertiserCode", advertiser.getAdvertiserCode())
+                .claim("role", advertiser.getRole().name())
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expirationMs))
+                .signWith(key)
+                .compact();
+    }
     public Claims parse(String token) {
         return Jwts.parser().verifyWith(key).build()
                 .parseSignedClaims(token).getPayload();
