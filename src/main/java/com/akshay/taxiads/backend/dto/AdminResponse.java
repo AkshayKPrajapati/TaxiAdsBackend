@@ -3,6 +3,7 @@ package com.akshay.taxiads.backend.dto;
 import java.time.LocalDateTime;
 
 import com.akshay.taxiads.backend.model.Admin;
+import com.akshay.taxiads.backend.model.Advertiser;
 
 public class AdminResponse {
 	private String adminCode;
@@ -13,17 +14,17 @@ public class AdminResponse {
 	private String status;
 	private LocalDateTime createdDate;
 
-	public static AdminResponse from(Admin admin) {
+	public static AdminResponse from(Admin saved) {
 		AdminResponse adminResponse = new AdminResponse();
 
-		adminResponse.adminCode = admin.getAdminCode();
-		adminResponse.name = admin.getName();
-		adminResponse.email = admin.getEmail();
-		adminResponse.phone = admin.getPhone();
+		adminResponse.adminCode = saved.getAdminCode();
+		adminResponse.name = saved.getName();
+		adminResponse.email = saved.getEmail();
+		adminResponse.phone = saved.getPhone();
 
-		adminResponse.role = admin.getRole().name();
-		adminResponse.status = admin.getStatus().name();
-		adminResponse.createdDate = admin.getCreatedDate();
+		adminResponse.role = saved.getRole().name();
+		adminResponse.status = saved.getStatus().name();
+		adminResponse.createdDate = saved.getCreatedDate();
 		return adminResponse;
 	}
 
