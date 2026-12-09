@@ -1,8 +1,44 @@
 # TaxiAds Backend
 
-A Java Spring Boot backend for a taxi advertising management platform. It provides a REST API for drivers, advertisers and admins, with PostgreSQL persistence, JWT-based authentication, BCrypt password hashing and Swagger/OpenAPI documentation.
+Backend for an **in-cab taxi advertising platform**. Screens (usually tablets) are mounted on seat backs or partitions inside taxis and play short video ads to passengers during their ride. Riders are seated and attentive, so advertisers get a captive audience. Ads can be updated remotely and targeted by location or time of day.
 
-## Features
+This repository is the Spring Boot REST API that powers the platform: user management, authentication, and (as the roadmap below is built out) ad campaigns, device management, targeting, playback tracking and reporting.
+
+## How the Platform Works
+
+```
+ Advertiser ──► uploads video ad, picks campaign, budget, targeting
+      │
+      ▼
+   Admin ──► reviews and approves ads and campaigns
+      │
+      ▼
+ Backend ──► schedules ads and serves a playlist to each taxi screen
+      │
+      ▼
+ Taxi tablet ──► plays ads during rides, reports playback back
+      │
+      ▼
+ Backend ──► analytics for advertisers, earnings for drivers
+```
+
+| Role | What they do |
+|---|---|
+| **Advertiser** | Registers, creates ad campaigns, uploads videos, sets budget and targeting, views performance reports |
+| **Driver** | Registers, links a vehicle and a screen, earns from ads played in the cab |
+| **Admin** | Approves drivers, advertisers, ads and campaigns; manages devices; monitors the platform |
+
+## Current Status
+
+| Module | Status |
+|---|---|
+| Driver registration, login, JWT auth | Done |
+| Admin login, first-admin seeding, driver management | Done |
+| Advertiser registration, login, management | Done (security rules still being finalised) |
+| JWT filter and role-based security config | In progress |
+| Ad campaigns, devices, targeting, tracking, billing | Planned (see [Future Plan](#future-plan)) |
+
+## Features (Implemented)
 
 - Registration and login for **drivers**, **advertisers** and **admins** (login by email or phone number)
 - JWT authentication with role-based access control (`DRIVER`, `ADVERTISER`, `ADMIN`)
@@ -109,7 +145,7 @@ mvnw.cmd spring-boot:run
 
 The API starts on `http://localhost:8080`.
 
-## API Overview
+## API Overview (Current)
 
 ### Drivers
 
@@ -173,15 +209,6 @@ curl http://localhost:8080/api/drivers/me \
   -H "Authorization: Bearer <your_jwt_token>"
 ```
 
-**Admin: update a driver's status**
-
-```bash
-curl -X PATCH http://localhost:8080/api/admin/drivers/1/status \
-  -H "Authorization: Bearer <admin_jwt_token>" \
-  -H "Content-Type: application/json" \
-  -d '{"status": "ACTIVE"}'
-```
-
 ## Error Responses
 
 | Status | Meaning |
@@ -192,13 +219,91 @@ curl -X PATCH http://localhost:8080/api/admin/drivers/1/status \
 | 404 | Resource not found |
 | 409 | Duplicate email or phone |
 
-## Roadmap
+---
 
-- [ ] Vehicle, Ad and Campaign entities with admin approval flows
-- [ ] Flyway migrations and `ddl-auto=validate` for production
-- [ ] CORS configuration for web/mobile clients
+## Future Plan
+
+The roadmap is split into phases. Each phase delivers something usable on its own.
+
+### Phase 1: Finish the foundation
+
+- [ ] Verify `JwtService.generateToken(Advertiser)` is fully implemented
+- [ ] Add `ADVERTISER` to the `Role` enum
+- [ ] Complete the JWT filter and security config (public: register and login only; admin-only: list, get by code, status, delete; owner-or-admin: get by id)
 - [ ] Restrict admin creation to `SUPER_ADMIN`
-- [ ] Unit and integration tests
+- [ ] Lowercase and trim emails consistently on register and login
+- [ ] End-to-end tests for register and login by email and phone
+- [ ] CORS configuration for web and mobile clients
+
+### Phase 2: Vehicles and in-cab devices
+
+- [ ] `Vehicle` entity linked to a driver (registration number, type, city, documents, approval status)
+- [ ] `Device` entity for the tablet or screen in each cab (device code, model, screen size, OS version, last seen, status)
+- [ ] Device registration and pairing with a vehicle
+- [ ] Device authentication, separate from user login (device token or API key)
+- [ ] Heartbeat endpoint so the platform knows which screens are online
+- [ ] Admin approval flow for vehicles and devices
+
+### Phase 3: Ads and campaigns
+
+- [ ] `Ad` entity (title, video URL, duration, thumbnail, advertiser, approval status)
+- [ ] Video upload and storage (S3-compatible object storage or similar), with file type and size limits
+- [ ] `Campaign` entity (advertiser, ads, start and end date, budget, daily cap, status)
+- [ ] Admin review flow: approve or reject ads and campaigns, with a reason
+- [ ] Campaign lifecycle: draft, pending approval, active, paused, completed
+- [ ] Short-ad rules (for example 10 to 30 second clips)
+
+### Phase 4: Remote updates and targeting
+
+- [ ] Playlist API that tells each screen what to play next
+- [ ] Remote content updates, so ads change without touching the tablet
+- [ ] **Location targeting:** city, zone, or geofence (airport, mall, business district)
+- [ ] **Time-of-day targeting:** morning commute, evening rush, night, weekdays vs weekends
+- [ ] Rules engine that combines location, time, campaign priority and budget pacing
+- [ ] Offline support: devices download and cache the playlist, then play without a connection
+- [ ] Remote device controls: refresh, restart, volume, disable
+
+### Phase 5: Playback tracking and analytics
+
+- [ ] Proof-of-play: devices report each ad played (ad, time, location, duration, completed or skipped)
+- [ ] Batch upload of playback logs when connectivity returns
+- [ ] Advertiser dashboard data: impressions, plays per campaign, reach by area and time slot
+- [ ] Driver dashboard data: hours online, ads played, earnings
+- [ ] Admin dashboard data: active devices, fleet health, platform totals
+- [ ] CSV or PDF campaign reports
+
+### Phase 6: Billing and payouts
+
+- [ ] Pricing models (per play, per impression, or flat daily rate)
+- [ ] Advertiser wallet or invoicing
+- [ ] Payment gateway integration (for example Razorpay)
+- [ ] Driver earnings calculation and payout requests
+- [ ] Transaction history and GST-ready invoices
+
+### Phase 7: Production readiness
+
+- [ ] Flyway migrations, with `ddl-auto=validate`
+- [ ] Secrets via environment variables or a secrets manager
+- [ ] Docker and Docker Compose setup
+- [ ] CI/CD pipeline (GitHub Actions) with automated tests
+- [ ] Rate limiting and login attempt protection
+- [ ] Structured logging, metrics and health checks (Spring Actuator)
+- [ ] Refresh tokens and token revocation
+- [ ] Unit and integration test coverage
+
+### Ideas for Later
+
+- Passenger interaction (QR code or tap on screen, with click-through tracking)
+- Audience insights from anonymous, aggregated data only
+- Emergency and public-service messages pushed to all screens
+- Multi-city and multi-language support
+- Real-time fleet map and live campaign monitoring
+- Mobile apps for drivers and advertisers
+- Admin web panel
+
+## Contributing
+
+This is a personal project in active development. Issues and suggestions are welcome.
 
 ## Author
 
